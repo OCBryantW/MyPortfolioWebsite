@@ -1,6 +1,6 @@
 "use client";;
 import React, { useRef, useState, useEffect } from 'react';
-import { CardHoverEffectDemo } from './HoverEffect';
+import { CardHoverEffectDemo } from '../Main/HoverEffect';
 
 import 'react-medium-image-zoom/dist/styles.css';
 import { createPortal } from 'react-dom';
@@ -223,7 +223,7 @@ export function AboutBanner({ certif }) {
 
                 </>
             </div>
-            <CardHoverEffectDemo />
+            {/* <CardHoverEffectDemo /> */}
         </div>
     )
 }

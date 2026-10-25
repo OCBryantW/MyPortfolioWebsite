@@ -3,16 +3,15 @@ import React, { useId } from "react";
 import { useEffect, useState } from "react";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
-import { cn } from "./utils";
+import { cn } from "@/lib/utils";
 import { motion as Motion, useAnimation } from "motion/react";
 // import { secTitle } from "../features/About";
 
 export function SparklesPreview() {
     return (
         <div className="pt-10 w-full bg-transparent flex flex-col items-center justify-center overflow-hidden bottom-0 rounded-b-[100%] bg-gradient-to-b from-prim to-tert">
-            <h1 className="text-quart text-2xl flex mt-10 absolute">About Me</h1>
             <h1 className="mt-10 bg-gradient-to-br from-tert to-quart py-4 bg-clip-text text-center text-4xl font-medium tracking-tight text-transparent md:text-6xl">
-            My Journey
+                About Me
             </h1>
             <div className="w-[40rem] h-40 relative">
                 {/* Gradients */}

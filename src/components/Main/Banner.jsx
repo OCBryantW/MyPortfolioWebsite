@@ -5,8 +5,7 @@ import RightBanner from './RightBanner'
 
 const Banner = () => {
     return (
-
-        <section id='home' className="mt-0 pt-0 bg-none max-w-[100%]
+        <section id='home' data-nav-theme="light" className="mt-0 pt-0 bg-none max-w-[100%]
              md:h-full md:pb-0  bg-quart flex flex-col items-center">
             {/* <RightBanner/> */}
             <LeftBanner/>

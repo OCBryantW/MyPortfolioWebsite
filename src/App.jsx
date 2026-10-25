@@ -1,15 +1,14 @@
 import './App.css'
 import React, {useRef, useEffect} from "react"
 import Navbar from './components/Navbar'
-import Banner from './components/banner/Banner'
-import About from './components/features/About'
-import Contacts from './components/features/Contacts'
+import Banner from './components/Main/Banner'
+import Certification from './components/AboutMe/Certification'
+import EducationExperience from './components/AboutMe/EducationExperience'
+import Contacts from './components/Contact/Contacts'
 import Experience from './components/features/Experience'
-import Projects from './components/features/Projects'
-import { PreviewTracingBeam } from './components/ui/TracingBeamDemo'
+import Projects from './components/Projects/Projects'
+import { PreviewTracingBeam } from './components/common/TracingBeamDemo'
 import Lenis from 'lenis';
-
-
 
 function App() {
   useEffect(() => {
@@ -67,10 +66,11 @@ function App() {
         <Navbar />
         <div>
           <PreviewTracingBeam contentRef={contentRef}/>
-          <div ref={contentRef} className='content'>
+          <div ref={contentRef} className='content debug-screens'>
             <Banner />
             {/* <PDFViewer/> */}
-            <About/>
+            <Certification />
+            <EducationExperience />
             <Projects/>
             <Experience/>
             <Contacts/>
