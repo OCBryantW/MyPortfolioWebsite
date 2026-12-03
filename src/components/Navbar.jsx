@@ -4,13 +4,89 @@ import { NavbarLink } from '../components/NavbarLink';
 import { logoImg } from '../assets/index';
 import { HiMenuAlt3 } from 'react-icons/hi';
 import LiquidGlass from 'liquid-glass-react';
+import { ArrowDownFromLine } from 'lucide-react';
+import { AnimatePresence, motion as Motion } from 'motion/react';
+
+const mobileContainerVariants = {
+    closed: {
+        width: "4.75rem",
+        height: "4.625rem",
+        borderRadius: "2.375rem",
+        transition: {
+            duration: 0.36,
+            ease: [0.4, 0, 0.2, 1],
+            delay: 0.08,
+        },
+    },
+    open: {
+        width: "15rem",
+        height: "19.5rem",
+        borderRadius: "1.75rem",
+        transition: {
+            duration: 0.38,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    },
+};
+
+const mobileMenuListVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.08,
+            delayChildren: 0.05,
+        },
+    },
+    exit: {
+        opacity: 0,
+        transition: {
+            duration: 0.12,
+        },
+    },
+};
+
+const mobileMenuItemVariants = {
+    hidden: { opacity: 0, y: -8 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.28,
+            ease: "easeOut",
+        },
+    },
+    exit: {
+        opacity: 0,
+        y: -4,
+        transition: {
+            duration: 0.1,
+        },
+    },
+};
 
 const Navbar = () => {
     const [open, setOpen] = useState(false); // Default: navbar closed
+    const [isExpanded, setIsExpanded] = useState(false); // True once mobile circle reaches full expand
+    const [rotationSteps, setRotationSteps] = useState(0); // Even = 35deg, Odd = 215deg (always clockwise +180deg)
     const [isDarkSection, setIsDarkSection] = useState(false); // Track whether current active section is dark or light
     const [useLiquidGlass, setUseLiquidGlass] = useState(false);
     const [activeSectionId, setActiveSectionId] = useState('home');
     const navbarRef = useRef(null);
+    const mobileMenuRef = useRef(null);
+
+    const closeMobileMenu = () => {
+        setOpen(false);
+        setIsExpanded(false);
+    };
+
+    const toggleMobileMenu = () => {
+        if (open) {
+            closeMobileMenu();
+        } else {
+            setOpen(true);
+        }
+    };
 
     // Browser detection
     useEffect(() => {
@@ -20,11 +96,11 @@ const Navbar = () => {
         setUseLiquidGlass(isFirefox || isSafari);
     }, []);
 
-    // Close navbar when screen size changes
+    // Close mobile navbar when screen size switches to desktop (2xl)
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth < 768) { // sm screen
-                setOpen(false);
+            if (window.innerWidth >= 1536) {
+                closeMobileMenu();
             }
         };
 
@@ -103,24 +179,28 @@ const Navbar = () => {
         };
     }, []);
 
-    // Close navbar when user clicks outside or scrolls
+    // Close mobile navbar when user clicks outside or scrolls
     useEffect(() => {
-        const handleInteraction = (event) => {
-            if (window.innerWidth < 768 && open) { // Only in sm screen
-                if (navbarRef.current && !navbarRef.current.contains(event.target)) {
-                    setOpen(false);
-                }
+        if (!open) return;
+
+        const handleClickOutside = (event) => {
+            if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target)) {
+                closeMobileMenu();
             }
         };
 
-        document.addEventListener("click", handleInteraction);
-        document.addEventListener("scroll", handleInteraction);
-        document.addEventListener("touchstart", handleInteraction);
+        const handleScroll = () => {
+            closeMobileMenu();
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("touchstart", handleClickOutside);
+        window.addEventListener("scroll", handleScroll, { passive: true });
 
         return () => {
-            document.removeEventListener("click", handleInteraction);
-            document.removeEventListener("scroll", handleInteraction);
-            document.removeEventListener("touchstart", handleInteraction);
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("touchstart", handleClickOutside);
+            window.removeEventListener("scroll", handleScroll);
         };
     }, [open]);
 
@@ -135,64 +215,63 @@ const Navbar = () => {
     const handleLinkClick = (item) => {
         const targetSection = Array.isArray(item.section) ? item.section[0] : (item.section || item.url);
         setActiveSectionId(targetSection);
-        if (open) setOpen(false);
+        if (open) closeMobileMenu();
     };
 
     const navContent = (
-        <div className={`flex place-content-between place-items-center transition-all duration-300 ${useLiquidGlass ? 'h-12 w-[77.72vw] px-6' : 'w-full'}`}>
-            <div className='flex items-center gap-x-3 -ml-5 md:-ml-0 top-0'>
-                <img src={logoImg} alt="logo" className='h-17 w-17 rounded-full border-3 collapse md:visible' />
-                <h3 className={`bg-gradient-to-tr ${useLiquidGlass ? '-ml-3 md:-ml-0' : '-ml-20 md:-ml-0'} text-shadow-md from-tert to-quart py-4 bg-clip-text text-center text-4xl font-normal tracking-tight text-transparent md:text-5xl`}>
+        <div className={`flex place-content-between place-items-center transition-all duration-300 ${useLiquidGlass ? 'h-12 w-[37.72vw] px-6' : 'w-[100px]'}`}>
+            <div className='flex items-center gap-x-5 -ml-2 md:-ml-10 top-0'>
+                <img src={logoImg} alt="logo" className='h-15 w-15 rounded-full border-3 visible bg-white' />
+                <h3 className={`bg-gradient-to-tr ${useLiquidGlass ? '-ml-3 md:-ml-10' : '-ml-29 md:ml-0'} text-shadow-md from-tert to-quart py-4 bg-clip-text text-center hidden md:block text-4xl font-normal tracking-tight text-transparent md:text-5xl`}>
                     OCBW
                     <span className={`text-3xl text-shadow-md transition-colors duration-300 ${isDarkSection ? 'text-quart' : 'text-prim'}`}>
                         .dev
                     </span>
                 </h3>
             </div>
+        </div>
+    );
+    
 
-            {/* Mobile / Tablet Menu Container */}
-            <div
-                className={`fixed z-50 top-4.5 right-3 rounded-xl transition-all duration-300 text-quart p-2 visible lg:collapse ${open ? 'h-70 sm:h-73 w-45 md:h-77 shadow-2xl bg-black/60 backdrop-blur-md border border-white/10' : 'h-15'}`}
-            >
-                {/* Menu Button */}
-                <div className={`p-2 flex justify-end sticky transition-colors duration-300 ${isDarkSection ? 'text-quart' : 'text-prim'}`}>
-                    <HiMenuAlt3
-                        size={29}
-                        className='cursor-pointer top-0'
-                        onClick={() => setOpen(!open)}
-                        aria-expanded={open}
-                    />
-                </div>
+    const mobileMenuContent = (
+        <Motion.ul
+            key="mobile-menu-list"
+            variants={mobileMenuListVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="text-[17px] flex flex-col items-start gap-4 px-7 pt-10 pb-6 w-full absolute"
+        >
+            {NavbarLink.map((item) => {
+                const isActive = isLinkActive(item);
+                return (
+                    <Motion.li
+                        key={item._id}
+                        variants={mobileMenuItemVariants}
+                        className="relative w-full text-shadow-lg cursor-pointer font-medium py-1.5"
+                        onClick={() => handleLinkClick(item)}
+                    >
+                        <Link
+                            to={item.url}
+                            smooth={true}
+                            offset={-10}
+                            duration={500}
+                            className={`relative inline-block cursor-pointer transition-colors duration-300 hover:text-tert ${
+                                isActive
+                                    ? 'active'
+                                    : (isDarkSection ? 'text-quart' : 'text-prim')
+                            }`}
+                        >
+                            {item.title}
+                        </Link>
+                    </Motion.li>
+                );
+            })}
+        </Motion.ul>
+    );
 
-                {/* Mobile Menu Items */}
-                <ul className={`text-[17px] flex flex-col ml-5 gap-8 sm:gap-4 items-start transition-all duration-300 ${open ? "opacity-100" : "opacity-0 hidden"} xl:flex xl:opacity-100 lg:collapse md:flex-col md:gap-5`}>
-                    {
-                        NavbarLink.map((item) => {
-                            const isActive = isLinkActive(item);
-                            return (
-                                <li
-                                    key={item._id}
-                                    className="cursor-pointer sm:visible sm:mt-4 sm:flex sm:flex-col sm:relative lg:collapse transform duration-300"
-                                    onClick={() => handleLinkClick(item)}
-                                >
-                                    <Link
-                                        to={item.url}
-                                        smooth={true}
-                                        offset={-10}
-                                        duration={500}
-                                        className={`relative inline-block cursor-pointer transition-colors duration-300 font-medium ${
-                                            isActive ? 'active' : 'text-quart hover:text-tert'
-                                        }`}
-                                    >
-                                        {item.title}
-                                    </Link>
-                                </li>
-                            );
-                        })
-                    }
-                </ul>
-            </div>
-
+    const desktopMenuContent = (
+        <>
             {/* Desktop Menu */}
             <ul className="text-[17px] flex lg:gap-15 collapse lg:visible">
                 {
@@ -222,41 +301,150 @@ const Navbar = () => {
                     })
                 }
             </ul>
-        </div>
+        </>
     );
 
     return (
-        <nav
-            ref={navbarRef}
-            className={`sticky z-50 flex place-content-between place-items-center transition-all duration-300 
-                ${useLiquidGlass
-                    ? "w-[84.99%] h-24 translate-x-11/19 justify-center top-12"
-                    : `w-[84.99%] h-24 translate-x-2/20 backdrop-blur-xl ${
-                        isDarkSection 
-                            ? 'bg-white/10 border border-white/10 shadow-2xl' 
-                            : 'bg-white/40 border border-black/10 shadow-xl'
-                    } rounded-full pl-14 pr-10 top-5`
-                }`}
-        >
-            {useLiquidGlass ? (
-                <LiquidGlass
-                    displacementScale={130}
-                    blurAmount={1.5}
-                    saturation={120}
-                    aberrationIntensity={2}
-                    elasticity={0.10}
-                    cornerRadius={100}
-                    mode='standard'
-                    className='mt-10 justify-center object-center text content-center rounded-full'
+        <div className='flex flex-row justify-between top-5 px-10 sticky z-100'>
+            <nav
+                ref={navbarRef}
+                className={`flex place-content-between place-items-center transition-all duration-300 
+                    ${useLiquidGlass
+                        ? "w-[24.99%] h-24 translate-x-11/19 justify-center top-12"
+                        : `w-[4.85rem] md:w-[19.5rem] h-19 translate-x-2/20 backdrop-blur-xl ${
+                            isDarkSection 
+                                ? 'bg-white/10 border border-white/10 shadow-2xl' 
+                                : 'bg-white/40 border border-black/10 shadow-xl'
+                        } rounded-full pl-4 pr-1 md:pl-14 md:pr-38 top-5`
+                    }`}
+            >
+                {useLiquidGlass ? (
+                    <div className='flex flex-row'>
+                        <LiquidGlass
+                            displacementScale={130}
+                            blurAmount={1.5}
+                            saturation={120}
+                            aberrationIntensity={2}
+                            elasticity={0.10}
+                            cornerRadius={100}
+                            mode='standard'
+                            className='mt-10 justify-center object-center text content-center rounded-full'
+                        >
+                            {navContent}
+                        </LiquidGlass>
+                        <LiquidGlass
+                            displacementScale={130}
+                            blurAmount={1.5}
+                            saturation={120}
+                            aberrationIntensity={2}
+                            elasticity={0.10}
+                            cornerRadius={100}
+                            mode='standard'
+                            className='mt-10 justify-center object-center text content-center rounded-full'
+                        >
+                            {desktopMenuContent}
+                        </LiquidGlass>
+                    </div>
+
+                ) : (
+                    <>
+                        {navContent}
+                    </>
+                )}
+            </nav>
+
+            {/* NAVBAR FOR DESKTOP */}
+            <div className='hidden 2xl:block'> 
+                <nav
+                    className={` place-content-between place-items-center transition-all duration-300 flex
+                        ${useLiquidGlass
+                            ? "w-[24.99%] h-24 translate-x-11/19 justify-center top-12"
+                            : `w-[11.5rem] md:w-[49.5rem] h-19 -translate-x-1/10 backdrop-blur-xl ${
+                                isDarkSection 
+                                    ? 'bg-white/10 border border-white/10 shadow-2xl' 
+                                    : 'bg-white/40 border border-black/10 shadow-xl'
+                            } rounded-full pl-14 pr-14 top-5`
+                        }`}
                 >
-                    {navContent}
-                </LiquidGlass>
-            ) : (
-                <>
-                    {navContent}
-                </>
-            )}
-        </nav>
+                    {useLiquidGlass ? (
+                        <div className='flex flex-row'>
+                            <LiquidGlass
+                                displacementScale={130}
+                                blurAmount={1.5}
+                                saturation={120}
+                                aberrationIntensity={2}
+                                elasticity={0.10}
+                                cornerRadius={100}
+                                mode='standard'
+                                className='mt-10 justify-center object-center text content-center rounded-full'
+                            >
+                                {desktopMenuContent}
+                            </LiquidGlass>
+                        </div>
+
+                    ) : (
+                        <>
+                            {desktopMenuContent}
+                        </>
+                    )}
+                </nav>
+            </div>
+
+            {/* NAVBAR FOR MOBILE */}
+            <div
+                ref={mobileMenuRef}
+                className="relative w-[4.7rem] md:w-[4.8rem] h-18.5 -translate-x-1/10 block 2xl:hidden"
+            >
+                <Motion.div
+                    variants={mobileContainerVariants}
+                    initial={false}
+                    animate={open ? "open" : "closed"}
+                    onAnimationComplete={(definition) => {
+                        if (definition === "open") {
+                            setIsExpanded(true);
+                            setRotationSteps((prev) => (prev % 2 === 0 ? prev + 1 : prev));
+                        } else if (definition === "closed") {
+                            setRotationSteps((prev) => (prev % 2 === 1 ? prev + 1 : prev));
+                        }
+                    }}
+                    className={`absolute top-0 right-0 origin-top-right overflow-hidden flex flex-col backdrop-blur-xl transition-colors duration-300 ${
+                        isDarkSection
+                            ? open
+                                ? 'bg-prim/70 border border-white/15 shadow-2xl'
+                                : 'bg-white/10 border border-white/10 shadow-2xl'
+                            : open
+                                ? 'bg-white/75 border border-black/10 shadow-2xl'
+                                : 'bg-white/40 border border-black/10 shadow-xl'
+                    }`}
+                >
+                    <button
+                        type="button"
+                        onClick={toggleMobileMenu}
+                        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+                        aria-expanded={open}
+                        className="w-[4.7rem] md:w-[4.8rem] h-18.5 ml-auto flex items-center justify-center cursor-pointer shrink-0 focus:outline-none"
+                    >
+                        <Motion.span
+                            initial={{ rotate: 35 }}
+                            animate={{ rotate: 35 + rotationSteps * 180 }}
+                            transition={{
+                                duration: 0.4,
+                                ease: [0.22, 1, 0.36, 1],
+                            }}
+                            className={`inline-flex items-center justify-center transition-colors duration-300 ${
+                                isDarkSection ? 'text-quart' : 'text-prim'
+                            }`}
+                        >
+                            <ArrowDownFromLine size={25} />
+                        </Motion.span>
+                    </button>
+
+                    <AnimatePresence mode="wait">
+                        {isExpanded && mobileMenuContent}
+                    </AnimatePresence>
+                </Motion.div>
+            </div>
+        </div>
     );
 }
 

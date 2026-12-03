@@ -10,34 +10,12 @@ export const Timeline = ({
     const containerRef = useRef(null);
     const [height, setHeight] = useState(0);
 
-    // useEffect(() => {
-    //     const updateHeight = () => {
-    //         if (ref.current) {
-    //             const rect = ref.current.getBoundingClientRect();
-    //             const windowHeight = window.innerHeight;
-    
-    //             // Limit height on small screens
-    //             const maxHeight = window.innerWidth < 768 ? windowHeight * 1.4 : rect.height;
-    //             setHeight(Math.min(rect.height, maxHeight));
-    //         }
-    //     };
-    
-    //     // Run on mount
-    //     updateHeight();
-    
-    //     // Listen for window resize
-    //     window.addEventListener("resize", updateHeight);
-    
-    //     // Cleanup event listener
-    //     return () => window.removeEventListener("resize", updateHeight);
-    // }, [ref]);
-
-      useEffect(() => {
-        if (ref.current) {
-          const rect = ref.current.getBoundingClientRect();
-          setHeight(rect.height);
-        }
-      }, [ref]);
+        useEffect(() => {
+            if (ref.current) {
+                const rect = ref.current.getBoundingClientRect();
+                setHeight(rect.height);
+            }
+        }, [ref]);
 
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -51,16 +29,6 @@ export const Timeline = ({
         <div
         className="w-full bg-white dark:bg-transparent font-sans md:px-10"
         ref={containerRef}>
-        {/* <div className="max-w-7xl mx-auto py-20 px-4 md:px-8 lg:px-10">
-            <h2 className="text-lg md:text-4xl w-full flex justify-center items-center lg:ml-[13%] mb-4 text-black dark:text-white max-w-4xl">
-            Changelog from my journey
-            </h2>
-            <p
-            className="text-neutral-700 dark:text-neutral-300 text-sm md:text-base max-w-sm">
-            I&apos;ve been working on Aceternity for the past 2 years. Here&apos;s
-            a timeline of my journey.
-            </p>
-        </div> */}
         <div ref={ref} className="relative max-w-7xl mx-auto pb-20">
             {data.map((item, index) => (
             <div key={index} className="flex justify-start pt-10 md:pt-40 md:gap-10">

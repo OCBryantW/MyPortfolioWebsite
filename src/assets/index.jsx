@@ -1,4 +1,4 @@
-import logoImg from "../assets/images/LogoImage.png";
+import logoImg from "../assets/images/OCBWLogo_noBg.png";
 import bannerImg from "../assets/images/FotoDiriSendiri.jpg";
 import contactImg from "../assets/images/ContactImage.jpg";
 import collegeImg from "../assets/images/CollegeImg.jpg";

@@ -4,7 +4,7 @@ import { cn } from "../ui/utils";
 import { FaInstagram, FaLinkedinIn, FaGithub, FaReact, FaCss3, FaUnity } from 'react-icons/fa';
 import { SiTailwindcss, SiFigma, SiPython, SiHtml5, SiC, SiStreamlit, SiArduino } from 'react-icons/si';
 
-export const projects = [
+const projects = [
     { title: <SiHtml5/>},
     { title: <FaCss3/>},
     { title: <SiTailwindcss/>},

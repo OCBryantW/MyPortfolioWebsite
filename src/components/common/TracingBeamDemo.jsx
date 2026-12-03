@@ -37,9 +37,9 @@ export const PreviewTracingBeam = ({ contentRef }) => {
 
     useEffect(() => {
         return scrollYProgressVelocity.on("change", (latestVelocity) => {
-        setVelocity(latestVelocity);
+            setVelocity(latestVelocity);
         });
-    }, []);
+    }, [scrollYProgressVelocity]);
 
     const y1 = useSpring(
         useTransform(scrollYProgress, [0, 1], [50, svgHeight - velo * 500]),

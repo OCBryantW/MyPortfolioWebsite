@@ -66,7 +66,7 @@ function App() {
         <Navbar />
         <div>
           <PreviewTracingBeam contentRef={contentRef}/>
-          <div ref={contentRef} className='content debug-screens'>
+          <div ref={contentRef} className='content'>
             <Banner />
             {/* <PDFViewer/> */}
             <Certification />

@@ -1,193 +1,166 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion as Motion} from "motion/react";
+import React, { useCallback, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion as Motion } from "motion/react";
 
-// Mock hook untuk demo - ganti dengan useOutsideClick asli kamu
-const useOutsideClick = (ref, callback) => {
+export function ExpandableCardDemo({ activeCard, setActiveCard }) {
+  const ref = useRef(null);
+  const scrollRef = useRef(null);
+  const isOpen = Boolean(activeCard && typeof activeCard === "object");
+
+  const handleClose = useCallback(() => {
+    setActiveCard(null);
+  }, [setActiveCard]);
+
   useEffect(() => {
-    const handleClick = (event) => {
-      if (ref.current && !ref.current.contains(event.target)) {
-        callback();
+    if (!isOpen) return;
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        handleClose();
       }
     };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [ref, callback]);
-};
-
-export function ExpandableCardDemo({activeCard, setActiveCard}) {
-  const ref = useRef(null);
-  const id = useId();
-  const [isClosing, setIsClosing] = useState(false);
-  const scrollRef = useRef(null);
-
-  useOutsideClick(ref, () => {
-    if(!isClosing) {
-      setIsClosing(true);
-      setTimeout(() => setActiveCard(null), 250);
-    }
-  });
-
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key === "Escape") {
-        setActiveCard(false);
-      }
-    }
 
     const body = document.body;
-    let scrollY = 0;
+    const scrollY = window.scrollY || window.pageYOffset;
+    const prevStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      overflow: body.style.overflow,
+    };
 
-    if (activeCard && typeof activeCard === "object") {
-      setIsClosing(false);
-      scrollY = window.scrollY || window.pageYOffset;
-      body.style.position = 'fixed';
-      body.style.top = `-${scrollY}px`;
-      body.style.left = '0';
-      body.style.right = '0';
-      body.style.overflow = 'hidden';
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.overflow = "hidden";
 
-      const scrollContainer = scrollRef.current;
-      if (!scrollContainer) return;
+    window.addEventListener("keydown", onKeyDown);
 
-      // Pastikan kontainer bisa menerima event scroll
-      scrollContainer.style.overflowY = "auto";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      body.style.position = prevStyles.position;
+      body.style.top = prevStyles.top;
+      body.style.left = prevStyles.left;
+      body.style.right = prevStyles.right;
+      body.style.overflow = prevStyles.overflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isOpen, handleClose]);
 
-      const handleWheel = (event) => {
-        // Pastikan hanya mencegah scroll halaman utama
-        const isScrollable =
-          scrollContainer.scrollHeight > scrollContainer.clientHeight;
-        if (isScrollable) {
-          event.preventDefault();
-          scrollContainer.scrollTop += event.deltaY;
-        }
-      };
+  useEffect(() => {
+    if (!isOpen) return;
+    const scrollContainer = scrollRef.current;
+    if (!scrollContainer) return;
+
+    const handleWheel = (event) => {
+      const isScrollable =
+        scrollContainer.scrollHeight > scrollContainer.clientHeight;
+      if (isScrollable) {
+        event.preventDefault();
+        event.stopPropagation();
+        scrollContainer.scrollTop += event.deltaY;
+      }
+    };
 
     scrollContainer.addEventListener("wheel", handleWheel, { passive: false });
     return () => scrollContainer.removeEventListener("wheel", handleWheel);
-    } else {
-      const savedY = body.style.top;
-      body.style.position = '';
-      body.style.top = '';
-      body.style.left = '';
-      body.style.right = '';
-      body.style.overflow = '';
-      
-      if (savedY) {
-        window.scrollTo(0, parseInt(savedY || '0') * -1);
-      }
-    }
+  }, [isOpen, activeCard]);
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [activeCard]);
+  if (typeof document === "undefined") return null;
 
-  if (!activeCard) return null;
-
-    
-
-  return (
-    <>
-      <AnimatePresence>
-        {activeCard && typeof activeCard === "object" && (
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
+        <Motion.div
+          key="expandable-card-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          onClick={handleClose}
+          className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+        >
+          {/* EXPANDABLE CARD */}
           <Motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 bg-black/20 h-full w-full z-10" />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-      {activeCard && typeof activeCard === "object" ? (
-          <div className="fixed inset-0 grid place-items-center z-[100]">
+            key={`expandable-card-${activeCard.title}`}
+            ref={ref}
+            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.92, y: 20 }}
+            transition={{
+              duration: 0.25,
+              ease: [0.25, 0.1, 0.25, 1],
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-[92vw] max-w-[420px] sm:max-w-[500px] md:max-w-[600px] max-h-[85dvh] md:max-h-[90dvh] flex flex-col bg-gradient-to-br from-prim via-[#2a323d] to-sec rounded-3xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.65)] border border-quart/15"
+          >
+            {/* Subtle ambient accent glow */}
+            <div className="pointer-events-none absolute -bottom-24 -right-24 w-64 h-64 rounded-full bg-tert/15 blur-3xl" />
+
+            {/* Close Button */}
             <Motion.button
-              key={`popup-${activeCard.title}-${id}`}
-              layout
+              type="button"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.05 } }}
-              className="flex absolute top-2 right-2 lg:hidden items-center justify-center bg-white rounded-full h-6 w-6 z-10"
-              onClick={() => {
-                requestAnimationFrame(() => {
-                  if (!isClosing) {
-                    setIsClosing(true);
-                    setTimeout(() => setActiveCard(null), 250);
-                  }
-                });
-              }}>
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+              aria-label="Close card"
+              className="absolute top-3 right-3 z-20 flex items-center justify-center bg-prim/80 hover:bg-tert text-quart border border-quart/20 rounded-full h-8 w-8 shadow-md backdrop-blur-sm cursor-pointer transition-all hover:scale-105"
+              onClick={handleClose}
+            >
               <CloseIcon />
             </Motion.button>
 
-            {/* EXPANDABLE CARD */}
-            <Motion.div
-              layoutId={`card-${activeCard.title}-${id}`}
-              ref={ref}
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={!isClosing ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.9, y: 20 }}
-              transition={{
-                duration: 0.25,
-                ease: [0.25, 0.1, 0.25, 1]
-              }}
-              className="w-full max-w-[340px] max-h-[60%] sm:max-w-[460px] sm:max-h-[70%] md:max-w-[600px] md:h-fit md:max-h-[90%] flex flex-col bg-white dark:bg-neutral-900 rounded-3xl overflow-hidden">
-              
-              {/* Image Section */}
-              <Motion.div layoutId={`image-${activeCard.title}-${id}`} className="flex-shrink-0">
-                <img
-                  width={200}
-                  height={200}
-                  src={activeCard.src}
-                  alt={activeCard.title}
-                  className="w-full h-80 lg:h-87 rounded-tr-lg rounded-tl-lg object-cover object-top" />
-              </Motion.div>
+            {/* Image Section */}
+            <div className="relative shrink-0">
+              <img
+                width={600}
+                height={320}
+                src={activeCard.src}
+                alt={activeCard.title}
+                className="w-full h-44 sm:h-60 md:h-72 lg:h-80 object-cover object-top"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-prim via-prim/40 to-transparent" />
+            </div>
 
-              {/* Content Section - Scrollable */}
-              <div ref={scrollRef} className="overflow-y-auto max-h-[80vh] scrollbar-thin no-scrollbar scrollbar-track-transparent">
-                <div className="flex justify-between items-start p-4">
-                  <div className="flex-1">
-                    <Motion.h3
-                      layoutId={`title-${activeCard.title}-${id}`}
-                      className="font-bold text-neutral-700 dark:text-neutral-200">
-                      {activeCard.title}
-                    </Motion.h3>
-                    <Motion.p
-                      layoutId={`description-${activeCard.description}-${id}`}
-                      className="text-neutral-600 dark:text-neutral-400 mt-2">
-                      {activeCard.description}
-                    </Motion.p>
+            {/* Content Section - Scrollable */}
+            <div
+              ref={scrollRef}
+              data-lenis-prevent
+              className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y scrollbar-thin no-scrollbar scrollbar-track-transparent"
+            >
+              <div className="p-5 sm:p-6">
+                <div className="w-full">
+                  {activeCard.category && (
+                    <span className="inline-block mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-tert/15 text-tert border border-tert/30">
+                      {activeCard.category}
+                    </span>
+                  )}
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-quart leading-snug">
+                    {activeCard.title}
+                  </h3>
+                  <div className="text-sm sm:text-[15px] md:text-base text-quart/85 mt-3 leading-relaxed break-words [&_a]:text-tert [&_a]:hover:text-quart [&_a]:transition-colors">
+                    {activeCard.description}
                   </div>
-
-                  <Motion.a
-                    layoutId={`button-${activeCard.title}-${id}`}
-                    href={activeCard.link}
-                    target="_blank"
-                    className="px-3.5 py-2.5 text-sm rounded-full font-bold bg-cyan-500 text-white ml-4 flex-shrink-0">
-                    {activeCard.miniButton}
-                  </Motion.a>
                 </div>
-                
-                <div className="px-4 pb-6">
-                  <Motion.div
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="text-neutral-600 text-xs md:text-sm lg:text-base dark:text-neutral-400">
+
+                {activeCard.content && (
+                  <div className="mt-4 pt-4 border-t border-quart/15 text-sm sm:text-[15px] md:text-base text-quart/85 leading-relaxed">
                     {typeof activeCard.content === "function"
                       ? activeCard.content()
                       : activeCard.content}
-                  </Motion.div>
-                </div>
+                  </div>
+                )}
               </div>
-            </Motion.div>
-          </div>
-        ) : null}       
-      </AnimatePresence>
-    </>
+            </div>
+          </Motion.div>
+        </Motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 }
 
@@ -206,7 +179,8 @@ export const CloseIcon = () => {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-4 w-4 text-black">
+      className="h-4 w-4 text-current"
+    >
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
       <path d="M18 6l-12 12" />
       <path d="M6 6l12 12" />

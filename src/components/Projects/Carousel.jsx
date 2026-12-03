@@ -23,6 +23,7 @@ export function CarouselDemo() {
       miniButton: "Explore",
       src: "/Look.png",
       link: "/Video Demo Website LookSky.mkv",
+      status: "finish"
     },
     {
       title: "Pitchy Arduino & App",
@@ -43,6 +44,7 @@ export function CarouselDemo() {
       miniButton: "Explore",
       src: "/Circuit AOL ME Smt4.png",
       link: "https://github.com/OCBryantW/Pitchy-Arduino-Apps/",
+      status: "finish"
     },
     {
       title: "Ooga Booga",
@@ -87,6 +89,7 @@ export function CarouselDemo() {
       miniButton: "Explore",
       src: "/OogaBooga.png",
       link: "https://github.com/OCBryantW/Ooga-Booga-Game-Projects",
+      status: "finish"
     },
     {
       title: "Coming Soon",
@@ -96,6 +99,7 @@ export function CarouselDemo() {
       miniButton: "Soon",
       src: "/SampleImage.jpg",
       link: "https://example.com",
+      status: "coming_soon"
     },
   ];
 
@@ -192,7 +196,7 @@ const Slide = ({
         >
           {/* Parallax Image */}
           <img
-            className="absolute inset-0 w-[120%] h-[120%] -left-[10%] -top-[10%] object-cover transition-all duration-700 ease-in-out group-hover:scale-105"
+            className="absolute inset-0 w-[120%] h-[120%] object-cover transition-all duration-700 ease-in-out group-hover:scale-105"
             style={{
               opacity: current === index ? 1 : 0.45,
               transform: current === index ? "translate3d(calc(var(--x) / -35), calc(var(--y) / -35), 0)" : "none",
